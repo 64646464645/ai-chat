@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: AI Chat Server API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /:
+    get:
+      summary: 健康检查
+      responses:
+        "200":
+          description: 服务正常
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: ai-chat-server
+
+  /chat:
+    post:
+      summary: AI 聊天（SSE 流式）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role:
+                        type: string
+                        enum: [system, user, assistant]
+                      content:
+                        type: string
+            example:
+              messages:
+                - role: user
+                  content: 你好
+      responses:
+        "200":
+          description: SSE 流式返回
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                example: |
+                  data: {"id":"...","choices":[...]}
+
+                  data: {"id":"...","choices":[...]}
+
+        "400":
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+              example:
+                error: messages 必须是非空数组
+        "500":
+          description: 服务端错误
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  detail:
+                    type: string
